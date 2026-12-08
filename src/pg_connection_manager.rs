@@ -47,7 +47,10 @@ where
             let error = ConnectionError::Query(diesel::result::Error::QueryBuilderError(
                 "connection is on a read-only standby (pg_is_in_recovery() = true)".into(),
             ));
-            tracing::warn!(?error, "discarding standby connection; bb8 will reconnect to the primary");
+            tracing::warn!(
+                ?error,
+                "discarding standby connection; bb8 will reconnect to the primary"
+            );
             Err(error)
         }
         Err(error) => Err(ConnectionError::Query(error)),
@@ -92,7 +95,9 @@ impl<T: Send + 'static> PgConnectionManager<T> {
 
     pub fn writer<S: Into<String>>(database_url: S) -> Self {
         tracing::info!("setting up a write pool connection manager");
-        Self::Writer(ConnectionManager::new(with_read_write_session(database_url.into())))
+        Self::Writer(ConnectionManager::new(with_read_write_session(
+            database_url.into(),
+        )))
     }
 }
 
