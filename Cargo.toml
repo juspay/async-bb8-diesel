@@ -13,6 +13,7 @@ keywords = ["diesel", "r2d2", "pool", "tokio", "async"]
 cockroach = []
 default = [ "cockroach" ]
 postgres = [ "diesel/postgres", "dep:tracing" ]
+use_has_broken_as_valid_check = []
 
 [dependencies]
 bb8 = "0.9"

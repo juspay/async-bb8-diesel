@@ -68,14 +68,26 @@ where
 }
 
 /// Appends `target_session_attrs=read-write` so libpq rejects a standby at
-/// connect time. Idempotent; a non-URI (keyword/value) DSN is left unchanged.
+/// connect time. Only a `postgres(ql)://` URI is rewritten; a keyword/value
+/// DSN, or a URI that already sets the parameter, is left unchanged.
 fn with_read_write_session(database_url: String) -> String {
-    const PARAM: &str = "target_session_attrs=read-write";
-    if !database_url.contains("://") || database_url.contains("target_session_attrs=") {
-        return database_url;
+    let is_uri =
+        database_url.starts_with("postgres://") || database_url.starts_with("postgresql://");
+    if !is_uri || database_url.contains("target_session_attrs=read-write") {
+        database_url
+    } else if database_url.contains("target_session_attrs=") {
+        tracing::warn!(
+            "writer URL sets a non-read-write target_session_attrs; leaving it as-is, \
+             but this conflicts with primary-failover enforcement"
+        );
+        database_url
+    } else {
+        let separator = if database_url.contains('?') { '&' } else { '?' };
+        format!(
+            "{}{}target_session_attrs=read-write",
+            database_url, separator
+        )
     }
-    let separator = if database_url.contains('?') { '&' } else { '?' };
-    format!("{}{}{}", database_url, separator, PARAM)
 }
 
 /// A bb8 connection manager that distinguishes read pools from write pools.
