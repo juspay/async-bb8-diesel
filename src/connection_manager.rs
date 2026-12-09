@@ -117,7 +117,7 @@ where
     if m.has_broken(&mut *conn.inner()) {
         return Err(ConnectionError::Connection(
             diesel::r2d2::Error::ConnectionError(diesel::ConnectionError::BadConnection(
-                "connection brokenn".to_string(),
+                "connection broken".to_string(),
             )),
         ));
     }

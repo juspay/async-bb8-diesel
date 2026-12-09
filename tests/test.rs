@@ -2,11 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use async_bb8_diesel::{AsyncConnection, AsyncRunQueryDsl, AsyncSaveChangesDsl, ConnectionError};
-// `AsyncSimpleConnection` (batch_execute_async) is only used by the
-// cockroach-gated retry tests.
-#[cfg(feature = "cockroach")]
-use async_bb8_diesel::AsyncSimpleConnection;
+use async_bb8_diesel::{
+    AsyncConnection, AsyncRunQueryDsl, AsyncSaveChangesDsl, AsyncSimpleConnection, ConnectionError,
+};
 use crdb_harness::{CockroachInstance, CockroachStarterBuilder};
 use diesel::OptionalExtension;
 use diesel::{pg::PgConnection, prelude::*};
@@ -152,7 +150,6 @@ async fn test_transaction() {
     test_end(crdb).await;
 }
 
-#[cfg(feature = "cockroach")]
 #[tokio::test]
 async fn test_transaction_automatic_retry_success_case() {
     let crdb = test_start().await;
@@ -183,7 +180,6 @@ async fn test_transaction_automatic_retry_success_case() {
     test_end(crdb).await;
 }
 
-#[cfg(feature = "cockroach")]
 #[tokio::test]
 async fn test_transaction_automatic_retry_explicit_rollback() {
     let crdb = test_start().await;
@@ -241,7 +237,6 @@ async fn test_transaction_automatic_retry_explicit_rollback() {
     test_end(crdb).await;
 }
 
-#[cfg(feature = "cockroach")]
 #[tokio::test]
 async fn test_transaction_automatic_retry_injected_errors() {
     let crdb = test_start().await;
@@ -308,7 +303,6 @@ async fn test_transaction_automatic_retry_injected_errors() {
     test_end(crdb).await;
 }
 
-#[cfg(feature = "cockroach")]
 #[tokio::test]
 async fn test_transaction_automatic_retry_does_not_retry_non_retryable_errors() {
     let crdb = test_start().await;
@@ -335,7 +329,6 @@ async fn test_transaction_automatic_retry_does_not_retry_non_retryable_errors() 
     test_end(crdb).await;
 }
 
-#[cfg(feature = "cockroach")]
 #[tokio::test]
 async fn test_transaction_automatic_retry_nested_transactions_fail() {
     let crdb = test_start().await;
