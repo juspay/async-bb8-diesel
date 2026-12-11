@@ -9,6 +9,8 @@ mod async_traits;
 mod connection;
 mod connection_manager;
 mod error;
+#[cfg(feature = "postgres")]
+mod pg_connection_manager;
 
 pub use async_traits::{
     AsyncConnection, AsyncR2D2Connection, AsyncRunQueryDsl, AsyncSaveChangesDsl,
@@ -17,3 +19,5 @@ pub use async_traits::{
 pub use connection::Connection;
 pub use connection_manager::ConnectionManager;
 pub use error::{ConnectionError, ConnectionResult, OptionalExtension, PoolError, PoolResult};
+#[cfg(feature = "postgres")]
+pub use pg_connection_manager::PgConnectionManager;

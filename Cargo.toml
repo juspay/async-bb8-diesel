@@ -12,6 +12,8 @@ keywords = ["diesel", "r2d2", "pool", "tokio", "async"]
 # Enables CockroachDB-specific functions.
 cockroach = []
 default = [ "cockroach" ]
+postgres = [ "diesel/postgres", "dep:tracing" ]
+use_has_broken_as_valid_check = []
 
 [dependencies]
 bb8 = "0.9"
@@ -20,6 +22,7 @@ diesel = { version = "2.3.5", default-features = false, features = [ "r2d2" ] }
 futures = "0.3"
 thiserror = "2.0"
 tokio = { version = "1.32", default-features = false, features = [ "rt-multi-thread" ] }
+tracing = { version = "0.1", optional = true }
 
 [dev-dependencies]
 anyhow = "1.0"
