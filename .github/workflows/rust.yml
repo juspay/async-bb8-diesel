@@ -9,16 +9,21 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   check-style:
     runs-on: ubuntu-latest
     steps:
     # actions/checkout@v2
     - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
-    - uses: actions-rs/toolchain@88dc2356392166efad76775c878094f4e83ff746
+      with:
+        persist-credentials: false
+    # dtolnay/rust-toolchain@stable
+    - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
       with:
         toolchain: stable
-        default: false
         components: rustfmt
     - name: Check style
       run: cargo fmt -- --check
@@ -28,6 +33,8 @@ jobs:
     steps:
     # actions/checkout@v2
     - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+      with:
+        persist-credentials: false
     - name: Cargo check
       run: cargo check --no-default-features
 
@@ -39,6 +46,8 @@ jobs:
     steps:
     # actions/checkout@v2
     - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+      with:
+        persist-credentials: false
     - name: Install PostgreSQL (macOS)
       if: runner.os == 'macOS'
       run: brew install postgresql
