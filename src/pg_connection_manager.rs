@@ -70,6 +70,18 @@ where
         .unwrap() // Propagate panics
 }
 
+/// Which role a [`PgConnectionManager`] serves. Lets a caller pick the pool
+/// variant from config via [`PgConnectionManager::new`].
+///
+/// Defaults to [`Writer`](Self::Writer): an unset role yields the stricter
+/// pool that rejects a standby, rather than silently serving writes to one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum PgConnectionRole {
+    Reader,
+    #[default]
+    Writer,
+}
+
 /// A bb8 connection manager that distinguishes read pools from write pools.
 ///
 /// Write pools additionally verify each connection is on the primary; read
@@ -90,14 +102,17 @@ impl<T> std::fmt::Debug for PgConnectionManager<T> {
 }
 
 impl<T: Send + 'static> PgConnectionManager<T> {
-    pub fn reader<S: Into<String>>(database_url: S) -> Self {
-        tracing::info!("setting up a read pool connection manager");
-        Self::Reader(ConnectionManager::new(database_url))
-    }
-
-    pub fn writer<S: Into<String>>(database_url: S) -> Self {
-        tracing::info!("setting up a write pool connection manager");
-        Self::Writer(ConnectionManager::new(database_url))
+    pub fn new<S: Into<String>>(database_url: S, role: PgConnectionRole) -> Self {
+        match role {
+            PgConnectionRole::Reader => {
+                tracing::info!("setting up a read pool connection manager");
+                Self::Reader(ConnectionManager::new(database_url))
+            }
+            PgConnectionRole::Writer => {
+                tracing::info!("setting up a write pool connection manager");
+                Self::Writer(ConnectionManager::new(database_url))
+            }
+        }
     }
 }
 

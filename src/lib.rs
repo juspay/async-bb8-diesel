@@ -20,4 +20,4 @@ pub use connection::Connection;
 pub use connection_manager::ConnectionManager;
 pub use error::{ConnectionError, ConnectionResult, OptionalExtension, PoolError, PoolResult};
 #[cfg(feature = "postgres")]
-pub use pg_connection_manager::PgConnectionManager;
+pub use pg_connection_manager::{PgConnectionManager, PgConnectionRole};
