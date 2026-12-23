@@ -72,13 +72,9 @@ where
 
 /// Which role a [`PgConnectionManager`] serves. Lets a caller pick the pool
 /// variant from config via [`PgConnectionManager::new`].
-///
-/// Defaults to [`Writer`](Self::Writer): an unset role yields the stricter
-/// pool that rejects a standby, rather than silently serving writes to one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PgConnectionRole {
     Reader,
-    #[default]
     Writer,
 }
 
