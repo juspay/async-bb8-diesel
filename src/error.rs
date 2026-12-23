@@ -20,6 +20,14 @@ pub enum ConnectionError {
 
     #[error("Failed to issue a query: {0}")]
     Query(#[from] DieselError),
+
+    /// The connection is on a read-only standby, as reported by
+    /// `pg_is_in_recovery()`. Returned by
+    /// [`PgConnectionManager`](crate::PgConnectionManager) writer pools so
+    /// bb8 discards the connection and reconnects to the primary.
+    #[cfg(feature = "postgres")]
+    #[error("Connection is on a read-only standby: {0}")]
+    ReadOnlyStandby(String),
 }
 
 /// Syntactic sugar around a Result returning an [`PoolError`].
